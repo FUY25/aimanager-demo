@@ -8,20 +8,18 @@ const getAgentName = (agentId: string) => {
 
 export default function DashboardView() {
   const [knowledgeDraft, setKnowledgeDraft] = useState('');
-  const [knowledgeAgentId, setKnowledgeAgentId] = useState(mockAgents[0]?.id || '');
   const [knowledgeEntries, setKnowledgeEntries] = useState<
-    { id: string; agentId: string; note: string; timestamp: string }[]
+    { id: string; note: string; timestamp: string }[]
   >([]);
 
   const handleKnowledgeSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const trimmed = knowledgeDraft.trim();
-    if (!trimmed || !knowledgeAgentId) return;
+    if (!trimmed) return;
 
     setKnowledgeEntries(prev => [
       {
         id: `knowledge-${Date.now()}`,
-        agentId: knowledgeAgentId,
         note: trimmed,
         timestamp: new Date().toLocaleString('en-US', {
           month: 'short',
@@ -136,20 +134,7 @@ export default function DashboardView() {
           </div>
         </div>
 
-        <form onSubmit={handleKnowledgeSubmit} className="grid grid-cols-1 lg:grid-cols-[180px_1fr_auto] gap-3">
-          <div className="bg-bg-tertiary border border-border rounded-md px-3 py-2">
-            <select
-              value={knowledgeAgentId}
-              onChange={(event) => setKnowledgeAgentId(event.target.value)}
-              className="w-full bg-transparent text-xs text-text-primary focus:outline-none"
-            >
-              {mockAgents.map(agent => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <form onSubmit={handleKnowledgeSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3">
           <div className="bg-bg-tertiary border border-border rounded-md px-3 py-2">
             <input
               value={knowledgeDraft}
@@ -173,25 +158,22 @@ export default function DashboardView() {
               No knowledge entries yet. Capture learnings after each session.
             </div>
           )}
-          {knowledgeEntries.map(entry => {
-            const agent = mockAgents.find(a => a.id === entry.agentId);
-            return (
-              <div
-                key={entry.id}
-                className="flex items-start justify-between gap-4 bg-bg-tertiary border border-border rounded-md px-4 py-3 text-xs"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="text-lg">{agent?.avatar || '🤖'}</span>
-                  <div>
-                    <div className="text-text-primary font-medium">{entry.note}</div>
-                    <div className="text-text-tertiary mt-1">
-                      {agent?.name || 'Unknown agent'} · {entry.timestamp}
-                    </div>
+          {knowledgeEntries.map(entry => (
+            <div
+              key={entry.id}
+              className="flex items-start justify-between gap-4 bg-bg-tertiary border border-border rounded-md px-4 py-3 text-xs"
+            >
+              <div className="flex items-start gap-3">
+                <span className="text-lg">N</span>
+                <div>
+                  <div className="text-text-primary font-medium">{entry.note}</div>
+                  <div className="text-text-tertiary mt-1">
+                    {entry.timestamp}
                   </div>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </div>
     </div>

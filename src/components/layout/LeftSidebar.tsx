@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { mockProject } from '../../data/mockData';
 import {
   Inbox,
   Settings,
@@ -7,9 +8,10 @@ import {
   Folder,
   LayoutDashboard,
   LayoutGrid,
-  Palette,
   MessageSquare,
   Files,
+  Users,
+  Plus,
   ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
@@ -17,6 +19,7 @@ import {
 
 const baseItem =
   'flex items-center gap-3 rounded-md text-xs font-medium transition-colors';
+const iconWrap = 'w-4 h-4 flex items-center justify-center';
 
 const getItemClass = (isActive: boolean, collapsed: boolean) =>
   [
@@ -30,8 +33,22 @@ const getItemClass = (isActive: boolean, collapsed: boolean) =>
 export default function LeftSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [projectExpanded, setProjectExpanded] = useState(true);
+  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const [activeProjectId, setActiveProjectId] = useState('project-1');
   const location = useLocation();
+  const navigate = useNavigate();
   const isAgentsRoute = location.pathname.startsWith('/agents');
+  const projects = [
+    { id: 'project-1', name: mockProject.name },
+    { id: 'project-2', name: 'Mobile App Refresh' },
+    { id: 'project-3', name: 'Growth Experiments' },
+  ];
+  const projectViews = [
+    { label: 'Dashboard', path: '/' },
+    { label: 'Agent views', path: '/agents/kanban' },
+    { label: 'Files', path: '/files' },
+  ];
+  const activeProject = projects.find(project => project.id === activeProjectId) || projects[0];
 
   return (
     <aside
@@ -40,69 +57,83 @@ export default function LeftSidebar() {
         collapsed ? 'w-16' : 'w-64',
       ].join(' ')}
     >
-      <div className="px-4 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md border border-border bg-bg-tertiary flex items-center justify-center text-xs font-semibold text-text-primary">
-            AI
+      <div className="px-4 pt-4 pb-2">
+        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'}`}>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full border border-border bg-bg-tertiary flex items-center justify-center text-xs font-semibold text-text-primary">
+              F
+            </div>
+            {!collapsed && (
+              <div className="text-sm font-semibold text-text-primary">Fuyuming</div>
+            )}
           </div>
-          {!collapsed && (
-            <span className="text-sm font-semibold text-text-primary">AI Agent Manager</span>
+          {!collapsed ? (
+            <button
+              onClick={() => setCollapsed(true)}
+              className="p-1.5 rounded-md text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary"
+              aria-label="Collapse sidebar"
+            >
+              <PanelLeftClose size={16} />
+            </button>
+          ) : (
+            <button
+              onClick={() => setCollapsed(false)}
+              className="p-1.5 rounded-md text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary"
+              aria-label="Expand sidebar"
+            >
+              <PanelLeftOpen size={16} />
+            </button>
           )}
         </div>
-        {!collapsed ? (
-          <button
-            onClick={() => setCollapsed(true)}
-            className="p-1.5 rounded-md text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary"
-            aria-label="Collapse sidebar"
-          >
-            <PanelLeftClose size={16} />
-          </button>
-        ) : (
-          <button
-            onClick={() => setCollapsed(false)}
-            className="p-1.5 rounded-md text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen size={16} />
-          </button>
-        )}
       </div>
 
-      <nav className="px-3 space-y-4">
-        <div className="space-y-1">
+      <nav className={collapsed ? 'px-2 flex flex-col gap-2' : 'px-3 space-y-4'}>
+        <div className={collapsed ? 'space-y-0' : 'space-y-1'}>
           <NavLink to="/inbox" className={({ isActive }) => getItemClass(isActive, collapsed)}>
-            <Inbox size={16} />
+            <span className={iconWrap}>
+              <Inbox size={16} />
+            </span>
             {!collapsed && <span>Inbox</span>}
           </NavLink>
           <NavLink to="/chat" className={({ isActive }) => getItemClass(isActive, collapsed)}>
-            <MessageSquare size={16} />
+            <span className={iconWrap}>
+              <MessageSquare size={16} />
+            </span>
             {!collapsed && <span>Chat</span>}
           </NavLink>
         </div>
 
-        <div className="space-y-2">
+        <div className={collapsed ? 'space-y-0' : 'space-y-2'}>
           {!collapsed && (
-            <div className="px-3 text-[11px] uppercase tracking-wide text-text-tertiary">
-              Workspace
+            <div className="px-3 text-[11px] uppercase tracking-wide text-text-tertiary flex items-center justify-between">
+              <span>Projects</span>
+              <button
+                className="text-text-tertiary hover:text-text-primary"
+                aria-label="Add project"
+              >
+                <Plus size={12} />
+              </button>
             </div>
           )}
-
-          {!collapsed && (
-            <div className="px-3 text-[11px] uppercase tracking-wide text-text-tertiary">
-              Projects
-            </div>
-          )}
-          <div className={collapsed ? '' : 'px-1'}>
+          <div className={collapsed ? 'relative' : 'px-1'}>
             <button
               type="button"
-              onClick={() => setProjectExpanded((prev) => !prev)}
+              onClick={() => {
+                if (collapsed) {
+                  setProjectMenuOpen((prev) => !prev);
+                } else {
+                  setProjectExpanded((prev) => !prev);
+                }
+              }}
               className={`${getItemClass(false, collapsed)} w-full`}
               aria-expanded={projectExpanded}
             >
-              <Folder size={16} />
+              <span className={iconWrap}>
+                <Folder size={16} />
+              </span>
               {!collapsed && (
                 <div className="flex items-center gap-2">
-                  <span className="truncate">E-commerce Platform Rebuild</span>
+                  <span className="truncate">{activeProject.name}</span>
                   <ChevronDown
                     size={14}
                     className={`text-text-tertiary ${projectExpanded ? '' : '-rotate-90'}`}
@@ -110,6 +141,47 @@ export default function LeftSidebar() {
                 </div>
               )}
             </button>
+            {collapsed && projectMenuOpen && (
+              <div className="absolute left-14 top-0 z-20 w-64 bg-bg-elevated border border-border rounded-lg shadow-strong p-3">
+                <div className="text-[11px] uppercase tracking-wide text-text-tertiary mb-2">
+                  Projects
+                </div>
+                <div className="grid grid-cols-[1fr_1fr] gap-3">
+                  <div className="space-y-1">
+                    {projects.map((project) => (
+                      <button
+                        key={project.id}
+                        onClick={() => setActiveProjectId(project.id)}
+                        className={`w-full text-left px-2 py-1.5 rounded-md text-xs ${
+                          activeProjectId === project.id
+                            ? 'bg-bg-tertiary text-text-primary'
+                            : 'text-text-secondary hover:bg-bg-tertiary'
+                        }`}
+                      >
+                        {project.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-[11px] uppercase tracking-wide text-text-tertiary mb-1">
+                      Views
+                    </div>
+                    {projectViews.map((view) => (
+                      <button
+                        key={view.path}
+                        onClick={() => {
+                          navigate(view.path);
+                          setProjectMenuOpen(false);
+                        }}
+                        className="w-full text-left px-2 py-1.5 rounded-md text-xs text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
+                      >
+                        {view.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             {!collapsed && projectExpanded && (
               <div className="ml-6 mt-1 space-y-1">
                 <NavLink
@@ -117,43 +189,54 @@ export default function LeftSidebar() {
                   end
                   className={({ isActive }) => getItemClass(isActive, false)}
                 >
-                  <LayoutDashboard size={14} />
+                  <span className={iconWrap}>
+                    <LayoutDashboard size={14} />
+                  </span>
                   <span>Dashboard</span>
                 </NavLink>
                 <NavLink
                   to="/agents/kanban"
                   className={({ isActive }) => getItemClass(isActive || isAgentsRoute, false)}
                 >
-                  <LayoutGrid size={14} />
+                  <span className={iconWrap}>
+                    <LayoutGrid size={14} />
+                  </span>
                   <span>Agent views</span>
-                </NavLink>
-                <NavLink
-                  to="/workflow"
-                  className={({ isActive }) => getItemClass(isActive, false)}
-                >
-                  <Palette size={14} />
-                  <span>Workflow</span>
                 </NavLink>
                 <NavLink
                   to="/files"
                   className={({ isActive }) => getItemClass(isActive, false)}
                 >
-                  <Files size={14} />
+                  <span className={iconWrap}>
+                    <Files size={14} />
+                  </span>
                   <span>Files</span>
                 </NavLink>
               </div>
             )}
           </div>
 
+          <div className={collapsed ? '' : 'pt-2'}>
+            <NavLink to="/roles" className={({ isActive }) => getItemClass(isActive, collapsed)}>
+              <span className={iconWrap}>
+                <Users size={16} />
+              </span>
+              {!collapsed && <span>Apprentices</span>}
+            </NavLink>
+          </div>
         </div>
 
-        <div className="space-y-1">
+        <div className={collapsed ? 'space-y-0' : 'space-y-1'}>
           <NavLink to="/api" className={({ isActive }) => getItemClass(isActive, collapsed)}>
-            <Database size={16} />
+            <span className={iconWrap}>
+              <Database size={16} />
+            </span>
             {!collapsed && <span>API usage</span>}
           </NavLink>
           <button className={getItemClass(false, collapsed)} title="Settings">
-            <Settings size={16} />
+            <span className={iconWrap}>
+              <Settings size={16} />
+            </span>
             {!collapsed && <span>Settings</span>}
           </button>
         </div>

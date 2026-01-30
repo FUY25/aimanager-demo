@@ -1,5 +1,5 @@
 import { Task, Agent } from '../types';
-import { Link2, AlertCircle, User } from 'lucide-react';
+import { Link2, AlertCircle } from 'lucide-react';
 
 interface TaskCardProps {
   task: Task;
@@ -13,6 +13,8 @@ export default function TaskCard({ task, agent, onClick }: TaskCardProps) {
     medium: 'border-primary-300',
     high: 'border-primary-500',
   };
+
+  const progressValue = task.status === 'done' ? 100 : task.progress;
 
   return (
     <div
@@ -40,20 +42,6 @@ export default function TaskCard({ task, agent, onClick }: TaskCardProps) {
         {task.description}
       </p>
 
-      {agent && (
-        <div className="flex items-center gap-2 mb-3 px-2 py-1.5 bg-bg-tertiary border border-border rounded-lg">
-          <span className="text-base">{agent.avatar}</span>
-          <span className="text-xs font-medium text-text-secondary">Assigned agent</span>
-        </div>
-      )}
-
-      {task.assignedTo === null && (
-        <div className="flex items-center gap-2 mb-3 px-2 py-1.5 bg-bg-tertiary border border-border rounded-lg">
-          <User size={14} className="text-text-tertiary" />
-          <span className="text-xs text-text-tertiary">Unassigned</span>
-        </div>
-      )}
-
       <div className="flex items-center justify-between pt-2 border-t border-border">
         <div className="flex items-center gap-3">
           {task.dependencies.length > 0 && (
@@ -70,25 +58,22 @@ export default function TaskCard({ task, agent, onClick }: TaskCardProps) {
           )}
         </div>
 
-        {task.status === 'in_progress' && (
-          <div className="flex items-center gap-2">
-            <div className="w-20 h-2 bg-primary-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-brand transition-all duration-300"
-                style={{ width: `${task.progress}%` }}
-              />
-            </div>
-            <span className="text-xs font-medium text-text-secondary">{task.progress}%</span>
-          </div>
+        {agent && (
+          <div className="text-xs text-text-tertiary">{agent.avatar}</div>
         )}
+      </div>
 
-        {task.status === 'done' && (
-          <span className="text-xs text-success font-semibold">✓ Complete</span>
-        )}
-
-        {task.status === 'blocked' && (
-          <span className="text-xs text-error font-semibold">⚠ Blocked</span>
-        )}
+      <div className="mt-3 bg-bg-tertiary border border-border rounded-md px-3 py-2">
+        <div className="flex items-center justify-between text-[11px] text-text-tertiary">
+          <span>Progress</span>
+          <span className="text-text-secondary">{progressValue}%</span>
+        </div>
+        <div className="mt-2 h-1.5 bg-primary-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-brand transition-all duration-300"
+            style={{ width: `${progressValue}%` }}
+          />
+        </div>
       </div>
     </div>
   );

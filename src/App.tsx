@@ -10,6 +10,7 @@ import KanbanView from './views/KanbanView';
 import TableView from './views/TableView';
 import WhiteboardView from './views/WhiteboardView';
 import FilesView from './views/FilesView';
+import RolesView from './views/RolesView';
 import ApiView from './views/ApiView';
 import CustomizeView from './views/CustomizeView';
 
@@ -19,7 +20,8 @@ function AppLayout() {
   const hideProjectHeader =
     location.pathname === '/api' ||
     location.pathname === '/inbox' ||
-    location.pathname === '/chat';
+    location.pathname === '/chat' ||
+    location.pathname === '/roles';
 
   return (
     <div className="min-h-screen flex bg-bg-secondary">
@@ -44,6 +46,7 @@ function AppLayout() {
               <Route path="/agents/customize" element={<CustomizeView />} />
               <Route path="/workflow" element={<WhiteboardView />} />
               <Route path="/files" element={<FilesView />} />
+              <Route path="/roles" element={<RolesView />} />
               <Route path="/api" element={<ApiView />} />
             </Routes>
           </div>

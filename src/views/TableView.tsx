@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { mockTasks, mockAgents } from '../data/mockData';
 import { Task, Agent, RiskFlag } from '../types';
 import { ChevronDown, ChevronRight, FileDiff, ExternalLink } from 'lucide-react';
@@ -7,7 +7,9 @@ export default function TableView() {
   const [expandedAgents, setExpandedAgents] = useState<Set<string>>(
     new Set(mockAgents.map(a => a.id))
   );
-  const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  const [selectedTasks, setSelectedTasks] = useState<Set<string>>(
+    new Set(mockTasks.slice(0, 3).map(task => task.id))
+  );
 
   const toggleAgent = (agentId: string) => {
     const newExpanded = new Set(expandedAgents);
@@ -33,24 +35,20 @@ export default function TableView() {
     return mockTasks.filter(task => task.assignedTo === agentId);
   };
 
-  const getStatusEmoji = (status: Task['status']) => {
-    const emojis = {
-      todo: '📝',
-      in_progress: '🏃',
-      done: '✅',
-      blocked: '🔴',
-    };
-    return emojis[status];
-  };
-
-  const getStatusLabel = (status: Task['status']) => {
-    const labels = {
-      todo: 'TODO',
-      in_progress: 'Active',
-      done: 'DONE',
-      blocked: 'Blocked',
-    };
-    return labels[status];
+  const getTaskNote = (task: Task) => {
+    if (task.status === 'blocked') {
+      if (task.dependencies.length > 0) {
+        return `Blocked until ${task.dependencies.length} dependency${task.dependencies.length > 1 ? 'ies' : ''} are resolved.`;
+      }
+      return 'Blocked pending clarification from stakeholders.';
+    }
+    if (task.riskFlags.includes('failing')) {
+      return 'Repeated failures detected. Needs investigation.';
+    }
+    if (task.riskFlags.includes('needs_review')) {
+      return 'Needs review before moving forward.';
+    }
+    return '';
   };
 
   const getBotName = (agent: Agent | null, agentTasks: Task[]) => {
@@ -153,7 +151,7 @@ export default function TableView() {
           <div className="flex items-center gap-3">
             {agent && (
               <div className="hidden md:flex items-center gap-2 text-xs text-text-tertiary">
-                <span>Health</span>
+                <span>Context</span>
                 <div className="w-20 h-1.5 bg-primary-200 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-brand"
@@ -170,12 +168,6 @@ export default function TableView() {
                 {workingState.label}
               </span>
             </div>
-            <button
-              onClick={() => toggleAgent(agentId)}
-              className="text-xs px-3 py-1 bg-bg-elevated hover:bg-bg-secondary border border-border text-text-secondary rounded transition-colors"
-            >
-              {isExpanded ? 'Collapse' : 'Expand'}
-            </button>
             <button className="text-xs px-3 py-1 bg-brand hover:bg-brand/90 text-white rounded transition-colors">
               Assign
             </button>
@@ -187,7 +179,7 @@ export default function TableView() {
             <table className="w-full">
               <thead className="bg-bg-tertiary">
                 <tr className="text-left text-[11px] text-text-tertiary uppercase tracking-wide">
-                  <th className="w-28 px-4 py-2">Status</th>
+                  <th className="w-20 px-4 py-2">Status</th>
                   <th className="px-4 py-2">Task</th>
                   <th className="px-4 py-2 w-52">Files changed</th>
                   <th className="px-4 py-2 w-36">Actions</th>
@@ -195,58 +187,66 @@ export default function TableView() {
               </thead>
               <tbody className="bg-bg-elevated">
                 {agentTasks.map((task, index) => (
-                  <tr
-                    key={task.id}
-                    className={`
-                      border-t border-border hover:bg-bg-secondary transition-colors
-                      ${index === agentTasks.length - 1 ? '' : ''}
-                    `}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={selectedTasks.has(task.id)}
-                          onChange={() => toggleTaskSelection(task.id)}
-                          className="rounded"
-                        />
-                        <span>{getStatusEmoji(task.status)}</span>
-                        <span className="text-xs text-text-secondary">
-                          {getStatusLabel(task.status)}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-start gap-2">
-                        <span className="text-xs font-mono text-text-tertiary">
-                          #{task.id.split('-')[1]}
-                        </span>
-                        <div>
-                          <div className="text-sm font-medium text-text-primary">
-                            {task.title}
-                          </div>
-                          <div className="text-xs text-text-low line-clamp-1 mt-0.5">
-                            {task.description}
+                  <Fragment key={task.id}>
+                    <tr
+                      className={`
+                        border-t border-border hover:bg-bg-secondary transition-colors
+                        ${task.status === 'blocked' ? 'border-l-4 border-error bg-bg-tertiary' : ''}
+                        ${index === agentTasks.length - 1 ? '' : ''}
+                      `}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedTasks.has(task.id)}
+                            onChange={() => toggleTaskSelection(task.id)}
+                            className={`rounded ${task.status === 'blocked' ? 'ring-1 ring-error' : ''}`}
+                          />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-start gap-2">
+                          <span className="text-xs font-mono text-text-tertiary">
+                            #{task.id.split('-')[1]}
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium text-text-primary">
+                              {task.title}
+                            </div>
+                            <div className="text-xs text-text-low line-clamp-1 mt-0.5">
+                              {task.description}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {renderFiles(task.changedFiles)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button className="text-xs px-2.5 py-1 border border-border rounded-md text-text-secondary hover:text-text-primary hover:bg-bg-tertiary flex items-center gap-1">
-                          <FileDiff size={12} />
-                          Open diff
-                        </button>
-                        <button className="text-xs px-2.5 py-1 border border-border rounded-md text-text-secondary hover:text-text-primary hover:bg-bg-tertiary flex items-center gap-1">
-                          <ExternalLink size={12} />
-                          Editor
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                      </td>
+                      <td className="px-4 py-3">
+                        {renderFiles(task.changedFiles)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <button className="text-xs px-2.5 py-1 border border-border rounded-md text-text-secondary hover:text-text-primary hover:bg-bg-tertiary flex items-center gap-1">
+                            <FileDiff size={12} />
+                            Open diff
+                          </button>
+                          <button className="text-xs px-2.5 py-1 border border-border rounded-md text-text-secondary hover:text-text-primary hover:bg-bg-tertiary flex items-center gap-1">
+                            <ExternalLink size={12} />
+                            Editor
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {getTaskNote(task) && (
+                      <tr className="bg-bg-elevated">
+                        <td colSpan={4} className="px-4 pb-3">
+                          <div className="flex items-center gap-2 text-[11px] text-text-tertiary bg-bg-tertiary border border-border rounded-md px-3 py-2">
+                            <span className="text-text-secondary font-medium">Note</span>
+                            <span>{getTaskNote(task)}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

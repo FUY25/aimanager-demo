@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { mockProject } from '../data/mockData';
 import {
   ChevronRight,
   Folder,
@@ -26,14 +27,135 @@ interface FileNode {
   children?: FileNode[];
 }
 
-const fileTree: FileNode = {
-  id: 'root',
-  name: 'E-commerce Platform Rebuild',
+const projectNode: FileNode = {
+  id: `project-${mockProject.id}`,
+  name: mockProject.name,
   type: 'folder',
   children: [
     {
-      id: 'docs',
-      name: 'Docs',
+      id: 'project-folder',
+      name: 'project',
+      type: 'folder',
+      children: [
+        {
+          id: 'src',
+          name: 'src',
+          type: 'folder',
+          children: [
+            {
+              id: 'components',
+              name: 'components',
+              type: 'folder',
+              children: [
+                {
+                  id: 'component-1',
+                  name: 'AgentCard.tsx',
+                  type: 'file',
+                  kind: 'TypeScript React',
+                  size: '5 KB',
+                  modified: 'Jan 29, 2026',
+                  owner: 'Codex',
+                },
+                {
+                  id: 'component-2',
+                  name: 'TaskList.tsx',
+                  type: 'file',
+                  kind: 'TypeScript React',
+                  size: '7 KB',
+                  modified: 'Jan 29, 2026',
+                  owner: 'Claude',
+                },
+              ],
+            },
+            {
+              id: 'hooks',
+              name: 'hooks',
+              type: 'folder',
+              children: [
+                {
+                  id: 'hook-1',
+                  name: 'useAgents.ts',
+                  type: 'file',
+                  kind: 'TypeScript',
+                  size: '3 KB',
+                  modified: 'Jan 28, 2026',
+                  owner: 'Gemini',
+                },
+              ],
+            },
+            {
+              id: 'styles',
+              name: 'styles',
+              type: 'folder',
+              children: [
+                {
+                  id: 'style-1',
+                  name: 'tokens.css',
+                  type: 'file',
+                  kind: 'CSS',
+                  size: '9 KB',
+                  modified: 'Jan 27, 2026',
+                  owner: 'Fuyu',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'design',
+          name: 'design',
+          type: 'folder',
+          children: [
+            {
+              id: 'design-1',
+              name: 'Dashboard.png',
+              type: 'file',
+              kind: 'PNG Image',
+              size: '2.2 MB',
+              modified: 'Jan 26, 2026',
+              owner: 'Mika',
+            },
+            {
+              id: 'design-2',
+              name: 'Color Tokens.csv',
+              type: 'file',
+              kind: 'Spreadsheet',
+              size: '48 KB',
+              modified: 'Jan 24, 2026',
+              owner: 'Ava',
+            },
+          ],
+        },
+        {
+          id: 'database',
+          name: 'database',
+          type: 'folder',
+          children: [
+            {
+              id: 'db-1',
+              name: 'schema.sql',
+              type: 'file',
+              kind: 'SQL',
+              size: '14 KB',
+              modified: 'Jan 23, 2026',
+              owner: 'Codex',
+            },
+          ],
+        },
+        {
+          id: 'readme',
+          name: 'README.md',
+          type: 'file',
+          kind: 'Markdown Document',
+          size: '6 KB',
+          modified: 'Jan 28, 2026',
+          owner: 'Fuyu',
+        },
+      ],
+    },
+    {
+      id: 'project-docs',
+      name: 'docs',
       type: 'folder',
       children: [
         {
@@ -54,74 +176,102 @@ const fileTree: FileNode = {
           modified: 'Jan 27, 2026',
           owner: 'Ava',
         },
+      ],
+    },
+    {
+      id: 'project-knowledge',
+      name: 'knowledge',
+      type: 'folder',
+      children: [
         {
-          id: 'doc-3',
-          name: 'Design Guidelines.fig',
+          id: 'knowledge-1',
+          name: 'session-brief.md',
           type: 'file',
-          kind: 'Figma File',
-          size: '12.4 MB',
-          modified: 'Jan 25, 2026',
-          owner: 'Mika',
+          kind: 'Markdown Document',
+          size: '4 KB',
+          modified: 'Jan 29, 2026',
+          owner: 'Fuyu',
         },
       ],
     },
     {
-      id: 'src',
-      name: 'src',
+      id: 'project-agents',
+      name: 'agents',
       type: 'folder',
       children: [
         {
-          id: 'components',
-          name: 'components',
+          id: 'agent-1',
+          name: 'claude-opus',
           type: 'folder',
           children: [
             {
-              id: 'component-1',
-              name: 'AgentCard.tsx',
+              id: 'agent-1-profile',
+              name: 'agent.md',
               type: 'file',
-              kind: 'TypeScript React',
-              size: '5 KB',
-              modified: 'Jan 29, 2026',
-              owner: 'Codex',
-            },
-            {
-              id: 'component-2',
-              name: 'TaskList.tsx',
-              type: 'file',
-              kind: 'TypeScript React',
-              size: '7 KB',
-              modified: 'Jan 29, 2026',
-              owner: 'Claude',
-            },
-          ],
-        },
-        {
-          id: 'hooks',
-          name: 'hooks',
-          type: 'folder',
-          children: [
-            {
-              id: 'hook-1',
-              name: 'useAgents.ts',
-              type: 'file',
-              kind: 'TypeScript',
-              size: '3 KB',
+              kind: 'Markdown Document',
+              size: '2 KB',
               modified: 'Jan 28, 2026',
-              owner: 'Gemini',
+              owner: 'Fuyu',
             },
           ],
         },
+      ],
+    },
+    {
+      id: 'project-outputs',
+      name: 'outputs',
+      type: 'folder',
+      children: [
         {
-          id: 'styles',
-          name: 'styles',
+          id: 'output-1',
+          name: 'release-summary.md',
+          type: 'file',
+          kind: 'Markdown Document',
+          size: '12 KB',
+          modified: 'Jan 28, 2026',
+          owner: 'Claude',
+        },
+      ],
+    },
+  ],
+};
+
+const fileTree: FileNode = {
+  id: 'workspace',
+  name: 'Workspace',
+  type: 'folder',
+  children: [
+    {
+      id: 'projects',
+      name: 'projects',
+      type: 'folder',
+      children: [projectNode],
+    },
+    {
+      id: 'apprentices',
+      name: 'apprentices',
+      type: 'folder',
+      children: [
+        {
+          id: 'apprentice-frontend',
+          name: 'frontend-specialist',
           type: 'folder',
           children: [
             {
-              id: 'style-1',
-              name: 'tokens.css',
+              id: 'apprentice-frontend-profile',
+              name: 'profile.md',
               type: 'file',
-              kind: 'CSS',
-              size: '9 KB',
+              kind: 'Markdown Document',
+              size: '6 KB',
+              modified: 'Jan 28, 2026',
+              owner: 'Fuyu',
+            },
+            {
+              id: 'apprentice-frontend-soul',
+              name: 'soul.md',
+              type: 'file',
+              kind: 'Markdown Document',
+              size: '2 KB',
               modified: 'Jan 27, 2026',
               owner: 'Fuyu',
             },
@@ -130,56 +280,81 @@ const fileTree: FileNode = {
       ],
     },
     {
-      id: 'design',
-      name: 'Design',
+      id: 'skills',
+      name: 'skills',
       type: 'folder',
       children: [
         {
-          id: 'design-1',
-          name: 'Dashboard.png',
+          id: 'skills-index',
+          name: 'skills.json',
           type: 'file',
-          kind: 'PNG Image',
-          size: '2.2 MB',
+          kind: 'JSON',
+          size: '4 KB',
+          modified: 'Jan 29, 2026',
+          owner: 'Fuyu',
+        },
+      ],
+    },
+    {
+      id: 'mcps',
+      name: 'mcps',
+      type: 'folder',
+      children: [
+        {
+          id: 'mcps-index',
+          name: 'mcps.json',
+          type: 'file',
+          kind: 'JSON',
+          size: '3 KB',
+          modified: 'Jan 29, 2026',
+          owner: 'Fuyu',
+        },
+      ],
+    },
+    {
+      id: 'docs',
+      name: 'docs',
+      type: 'folder',
+      children: [
+        {
+          id: 'doc-standards',
+          name: 'standards.md',
+          type: 'file',
+          kind: 'Markdown Document',
+          size: '5 KB',
           modified: 'Jan 26, 2026',
-          owner: 'Mika',
-        },
-        {
-          id: 'design-2',
-          name: 'Color Tokens.csv',
-          type: 'file',
-          kind: 'Spreadsheet',
-          size: '48 KB',
-          modified: 'Jan 24, 2026',
-          owner: 'Ava',
+          owner: 'Fuyu',
         },
       ],
     },
     {
-      id: 'database',
-      name: 'database',
+      id: 'system',
+      name: 'system',
       type: 'folder',
       children: [
         {
-          id: 'db-1',
-          name: 'schema.sql',
+          id: 'system-policy',
+          name: 'policies.md',
           type: 'file',
-          kind: 'SQL',
-          size: '14 KB',
-          modified: 'Jan 23, 2026',
-          owner: 'Codex',
+          kind: 'Markdown Document',
+          size: '5 KB',
+          modified: 'Jan 25, 2026',
+          owner: 'Fuyu',
         },
       ],
-    },
-    {
-      id: 'readme',
-      name: 'README.md',
-      type: 'file',
-      kind: 'Markdown Document',
-      size: '6 KB',
-      modified: 'Jan 28, 2026',
-      owner: 'Fuyu',
     },
   ],
+};
+
+const findPathToId = (node: FileNode, targetId: string, path: FileNode[] = []): FileNode[] | null => {
+  const nextPath = [...path, node];
+  if (node.id === targetId) return nextPath;
+  if (!node.children) return null;
+  for (const child of node.children) {
+    const result = findPathToId(child, targetId, nextPath);
+    if (result) return result;
+  }
+  return null;
 };
 
 const getIconForItem = (item: FileNode) => {
@@ -194,7 +369,11 @@ const getIconForItem = (item: FileNode) => {
 };
 
 export default function FilesView() {
-  const [path, setPath] = useState<FileNode[]>([fileTree]);
+  const initialPath =
+    findPathToId(fileTree, projectNode.id) ||
+    findPathToId(fileTree, 'projects') ||
+    [fileTree];
+  const [path, setPath] = useState<FileNode[]>(initialPath);
   const [searchTerm, setSearchTerm] = useState('');
 
   const currentFolder = path[path.length - 1];
@@ -221,8 +400,8 @@ export default function FilesView() {
   };
 
   return (
-    <div className="flex-1 flex overflow-hidden">
-      <aside className="w-64 border-r border-border bg-bg-tertiary px-4 py-5 space-y-6">
+    <div className="flex-1 flex overflow-hidden h-full min-h-0">
+      <aside className="w-64 border-r border-border bg-bg-tertiary px-4 py-5 space-y-6 h-full">
         <div>
           <div className="text-xs uppercase tracking-wide text-text-tertiary mb-3">Favorites</div>
           <div className="space-y-2 text-xs">
@@ -258,7 +437,7 @@ export default function FilesView() {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-h-0">
         <div className="border-b border-border bg-bg-elevated px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -302,7 +481,7 @@ export default function FilesView() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-6 bg-bg-elevated">
           <div className="grid grid-cols-[minmax(0,1fr)_140px_140px_120px] text-[11px] uppercase tracking-wide text-text-tertiary pb-2 border-b border-border">
             <div>Name</div>
             <div>Kind</div>
